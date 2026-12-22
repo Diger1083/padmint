@@ -1,0 +1,19 @@
+name: Auto re-run cancelled iPhone build
+
+on:
+  workflow_run:
+    workflows: ["Build a game for iPhone and iPad"]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion == 'cancelled' && github.event.workflow_run.run_attempt < 25
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/rerun"
